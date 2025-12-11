@@ -178,7 +178,6 @@ if (tabBlocks.length && tabItems.length && tabItemsParent) {
         showBlock(next);
     }
 
-    // Старт/стоп автоплея
     function startAutoPlay() {
         stopAutoPlay(); // защита от дублирования
         autoIntervalId = setInterval(showNextTab, AUTO_DELAY);
@@ -201,3 +200,70 @@ if (tabBlocks.length && tabItems.length && tabItemsParent) {
 
     startAutoPlay();
 }
+
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    const som = document.getElementById('som');
+    const usd = document.getElementById('usd');
+    const eur = document.getElementById('eur');
+
+    if (!som || !usd || !eur) {
+        console.error('Converter inputs not found. Проверить id полей: som, usd, eur');
+        return;
+    }
+
+    const usdRate = 87;
+    const eurRate = 95;
+
+    let isUpdating = false;
+
+    function fmt(n) {
+        return Number.isFinite(n) ? +n.toFixed(2) : '';
+    }
+
+    function convertFromSom() {
+        if (isUpdating) return;
+        isUpdating = true;
+        const v = parseFloat(som.value);
+        if (isNaN(v)) {
+            usd.value = eur.value = '';
+        } else {
+            usd.value = fmt(v / usdRate);
+            eur.value = fmt(v / eurRate);
+        }
+        isUpdating = false;
+    }
+
+    function convertFromUsd() {
+        if (isUpdating) return;
+        isUpdating = true;
+        const v = parseFloat(usd.value);
+        if (isNaN(v)) {
+            som.value = eur.value = '';
+        } else {
+            const s = v * usdRate;
+            som.value = fmt(s);
+            eur.value = fmt(s / eurRate);
+        }
+        isUpdating = false;
+    }
+
+    function convertFromEur() {
+        if (isUpdating) return;
+        isUpdating = true;
+        const v = parseFloat(eur.value);
+        if (isNaN(v)) {
+            som.value = usd.value = '';
+        } else {
+            const s = v * eurRate;
+            som.value = fmt(s);
+            usd.value = fmt(s / usdRate);
+        }
+        isUpdating = false;
+    }
+
+    som.addEventListener('input', convertFromSom);
+    usd.addEventListener('input', convertFromUsd);
+    eur.addEventListener('input', convertFromEur);
+});
